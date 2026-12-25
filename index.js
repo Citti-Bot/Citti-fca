@@ -9,6 +9,9 @@ const { MqttListener } = require("./core/mqtt");
 const { createThreadActions } = require("./api/threadActions");
 const { HealthMonitor } = require("./core/health");
 const { SmartCommandRouter } = require("./core/commandRouter");
+const { buildConfig } = require("./core/config");
+const { EventGuardMiddleware } = require("./core/middleware");
+const { loadCommandPlugins } = require("./core/pluginLoader");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -110,4 +113,4 @@ function login(appStateInput, options = {}, callback) {
   return promise;
 }
 
-module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor };
+module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig };

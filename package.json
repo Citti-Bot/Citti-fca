@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "check": "node -e \"const fs=require('fs'),p=require('path');const walk=d=>fs.readdirSync(d).flatMap(f=>{const fp=p.join(d,f);if(fs.statSync(fp).isDirectory())return f==='node_modules'||f==='.git'?[]:walk(fp);return fp.endsWith('.js')?[fp]:[];});const {execFileSync}=require('child_process');for(const f of walk('.'))execFileSync(process.execPath,['-c',f],{stdio:'inherit'});console.log('Syntax OK');\"",
+    "basic": "node examples/basic.js",
+    "smart": "node examples/smartBot.js"
   },
   "keywords": [],
   "author": "Shahryar Sabu <msbsabu@gmail.com>",
@@ -15,5 +18,16 @@
     "mqtt": "^5.18.1",
     "tough-cookie": "^6.1.1",
     "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./config": "./core/config.js",
+    "./middleware": "./core/middleware.js",
+    "./pluginLoader": "./core/pluginLoader.js",
+    "./router": "./core/commandRouter.js",
+    "./health": "./core/health.js"
   }
 }

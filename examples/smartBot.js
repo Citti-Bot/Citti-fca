@@ -1,14 +1,28 @@
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const {
   login,
   HealthMonitor,
   EventGuardMiddleware,
   loadCommandPlugins,
-  buildConfig
+  buildConfig,
+  loadEncryptedAppState
 } = require("../index");
 
 async function main() {
-  const appStatePath = process.env.APPSTATE_PATH || path.join(__dirname, "..", "appstate.json");
+  const encPath = process.env.APPSTATE_ENC_PATH;
+  const encKey = process.env.SESSION_ENC_KEY;
+  let appStatePath = process.env.APPSTATE_PATH || path.join(__dirname, "..", "appstate.json");
+  let tempStateFile = null;
+
+  if (encPath && encKey && fs.existsSync(encPath)) {
+    const keys = encKey.split(",").map((s) => s.trim()).filter(Boolean);
+    const decrypted = loadEncryptedAppState(encPath, keys);
+    tempStateFile = path.join(os.tmpdir(), `citti-runtime-${process.pid}.json`);
+    fs.writeFileSync(tempStateFile, JSON.stringify(decrypted), { mode: 0o600 });
+    appStatePath = tempStateFile;
+  }
   const cfg = buildConfig();
 
   const api = await login(appStatePath, {
@@ -53,6 +67,9 @@ async function main() {
   process.on("SIGINT", () => {
     console.log("\n[Citti-fca] Graceful shutdown...");
     listener.stop();
+    if (tempStateFile && fs.existsSync(tempStateFile)) {
+      try { fs.unlinkSync(tempStateFile); } catch {}
+    }
     process.exit(0);
   });
 }

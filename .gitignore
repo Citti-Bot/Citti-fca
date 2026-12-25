@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.env
+appstate.json
+session.backup.json

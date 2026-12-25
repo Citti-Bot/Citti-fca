@@ -44,4 +44,30 @@ function extractTokensFromHtml(html = "") {
   return { fb_dtsg, jazoest, rev };
 }
 
-module.exports = { parseAppState, extractTokensFromHtml };
+
+async function fetchFbDtsg(httpClient, cache, userID, ttlMs = 30 * 60 * 1000) {
+  const cacheKey = `dtsg:${userID}`;
+  const cached = cache && cache.get ? cache.get(cacheKey) : null;
+  if (cached) return cached;
+
+  const urls = ["https://www.facebook.com/", "https://mbasic.facebook.com/"];
+  for (const url of urls) {
+    try {
+      const res = await httpClient.request({ method: "GET", url });
+      const html = typeof res.data === "string" ? res.data : "";
+      const tokens = extractTokensFromHtml(html);
+      if (tokens.fb_dtsg) {
+        if (cache && cache.set) cache.set(cacheKey, tokens, ttlMs);
+        return tokens;
+      }
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : "");
+      if (msg.includes("FCA_CIRCUIT_OPEN") || msg.includes("FCA_RISK_SIGNAL")) {
+        throw err;
+      }
+    }
+  }
+  throw new Error("DTSG_FETCH_FAILED: Could not extract fb_dtsg from session.");
+}
+
+module.exports = { parseAppState, extractTokensFromHtml, fetchFbDtsg };

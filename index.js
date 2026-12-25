@@ -12,6 +12,7 @@ const { SmartCommandRouter } = require("./core/commandRouter");
 const { buildConfig } = require("./core/config");
 const { EventGuardMiddleware } = require("./core/middleware");
 const { loadCommandPlugins } = require("./core/pluginLoader");
+const { GuardedLogger, redactText } = require("./core/logger");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -113,4 +114,4 @@ function login(appStateInput, options = {}, callback) {
   return promise;
 }
 
-module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig };
+module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText };

@@ -7,6 +7,8 @@ const { SafeSendQueue } = require("./core/queue");
 const { createSendMessage } = require("./api/sendMessage");
 const { MqttListener } = require("./core/mqtt");
 const { createThreadActions } = require("./api/threadActions");
+const { HealthMonitor } = require("./core/health");
+const { SmartCommandRouter } = require("./core/commandRouter");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -92,7 +94,12 @@ function login(appStateInput, options = {}, callback) {
       pauseQueue: (ms) => queue.pause(ms),
       cache,
       httpClient,
-      queue
+      queue,
+      createRouter: (routerOpts = {}) => new SmartCommandRouter({
+        ...routerOpts,
+        health: routerOpts.health || new HealthMonitor()
+      }),
+      HealthMonitor
     };
   };
 
@@ -103,4 +110,4 @@ function login(appStateInput, options = {}, callback) {
   return promise;
 }
 
-module.exports = { login, loadAppState };
+module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor };

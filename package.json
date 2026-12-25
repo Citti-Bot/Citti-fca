@@ -29,6 +29,7 @@
     "./pluginLoader": "./core/pluginLoader.js",
     "./router": "./core/commandRouter.js",
     "./health": "./core/health.js",
-    "./logger": "./core/logger.js"
+    "./logger": "./core/logger.js",
+    "./cryptoSession": "./core/cryptoSession.js"
   }
 }

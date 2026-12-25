@@ -13,6 +13,12 @@ const { buildConfig } = require("./core/config");
 const { EventGuardMiddleware } = require("./core/middleware");
 const { loadCommandPlugins } = require("./core/pluginLoader");
 const { GuardedLogger, redactText } = require("./core/logger");
+const {
+  encryptSessionData,
+  decryptSessionData,
+  saveEncryptedAppState,
+  loadEncryptedAppState
+} = require("./core/cryptoSession");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -114,4 +120,4 @@ function login(appStateInput, options = {}, callback) {
   return promise;
 }
 
-module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText };
+module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText, encryptSessionData, decryptSessionData, saveEncryptedAppState, loadEncryptedAppState };

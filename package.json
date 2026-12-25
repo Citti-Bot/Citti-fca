@@ -10,7 +10,7 @@
     "smart": "node examples/smartBot.js"
   },
   "keywords": [],
-  "author": "Shahryar Sabu <msbsabu@gmail.com>",
+  "author": "Shahryar Sabu <Nawab>",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

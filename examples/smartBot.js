@@ -47,7 +47,7 @@ async function main() {
       return;
     }
     if (!guard.shouldProcess(event, api.getUserID())) return;
-    await router.handle(api, event);
+    await router.handle(api, event, { guard });
   });
 
   process.on("SIGINT", () => {

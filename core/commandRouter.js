@@ -86,7 +86,7 @@ class SmartCommandRouter {
     return true;
   }
 
-  async handle(api, event) {
+  async handle(api, event, context = {}) {
     if (!event || event.type !== "message" || !event.body) return false;
     this.health?.recordMessageIn();
 
@@ -144,6 +144,7 @@ class SmartCommandRouter {
         role: userRole,
         router: this,
         health: this.health,
+        guard: context.guard || null,
         reply: async (msg) => {
           const out = await api.sendMessage(event.threadID, msg, { isGroup: event.isGroup });
           this.health?.recordMessageOut();

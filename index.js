@@ -5,6 +5,7 @@ const { SafeHttpClient } = require("./core/request");
 const { parseAppState, extractTokensFromHtml, fetchFbDtsg } = require("./core/session");
 const { SafeSendQueue } = require("./core/queue");
 const { createSendMessage } = require("./api/sendMessage");
+const { MqttListener } = require("./core/mqtt");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -57,8 +58,26 @@ function login(appStateInput, options = {}, callback) {
       queue
     });
 
+    const mqtt = new MqttListener({
+      userID: sessionData.userID,
+      httpClient,
+      queue
+    });
+
+    const listenMqtt = (cb) => {
+      mqtt.start((event) => {
+        if (typeof cb === "function") cb(null, event);
+      });
+      return {
+        stop: () => mqtt.stop(),
+        mqtt
+      };
+    };
+
     return {
       getUserID: () => sessionData.userID,
+      listenMqtt,
+      stopMqtt: () => mqtt.stop(),
       sendMessage,
       pauseQueue: (ms) => queue.pause(ms),
       cache,

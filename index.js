@@ -6,6 +6,7 @@ const { parseAppState, extractTokensFromHtml, fetchFbDtsg } = require("./core/se
 const { SafeSendQueue } = require("./core/queue");
 const { createSendMessage } = require("./api/sendMessage");
 const { MqttListener } = require("./core/mqtt");
+const { createThreadActions } = require("./api/threadActions");
 
 function loadAppState(appStateOrPath) {
   if (Array.isArray(appStateOrPath)) return appStateOrPath;
@@ -58,6 +59,13 @@ function login(appStateInput, options = {}, callback) {
       queue
     });
 
+    const threadActions = createThreadActions({
+      httpClient,
+      cache,
+      session,
+      queue
+    });
+
     const mqtt = new MqttListener({
       userID: sessionData.userID,
       httpClient,
@@ -79,6 +87,8 @@ function login(appStateInput, options = {}, callback) {
       listenMqtt,
       stopMqtt: () => mqtt.stop(),
       sendMessage,
+      markAsRead: threadActions.markAsRead,
+      sendTypingIndicator: threadActions.sendTypingIndicator,
       pauseQueue: (ms) => queue.pause(ms),
       cache,
       httpClient,

@@ -120,4 +120,6 @@ function login(appStateInput, options = {}, callback) {
   return promise;
 }
 
-module.exports = { login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText, encryptSessionData, decryptSessionData, saveEncryptedAppState, loadEncryptedAppState };
+const { createFullApiSuite } = require("./api/fullSuite");
+module.exports = {
+  createFullApiSuite, login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText, encryptSessionData, decryptSessionData, saveEncryptedAppState, loadEncryptedAppState };

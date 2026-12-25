@@ -1,0 +1,77 @@
+const fs = require("fs");
+const path = require("path");
+const { MemoryCache } = require("./core/cache");
+const { SafeHttpClient } = require("./core/request");
+const { parseAppState, extractTokensFromHtml, fetchFbDtsg } = require("./core/session");
+const { SafeSendQueue } = require("./core/queue");
+const { createSendMessage } = require("./api/sendMessage");
+
+function loadAppState(appStateOrPath) {
+  if (Array.isArray(appStateOrPath)) return appStateOrPath;
+  if (typeof appStateOrPath === "string") {
+    const fullPath = path.resolve(appStateOrPath);
+    const raw = fs.readFileSync(fullPath, "utf8");
+    return JSON.parse(raw);
+  }
+  throw new Error("INVALID_APPSTATE_INPUT");
+}
+
+function login(appStateInput, options = {}, callback) {
+  const run = async () => {
+    const rawState = loadAppState(appStateInput);
+    const sessionData = parseAppState(rawState);
+
+    if (!sessionData || !sessionData.userID || !sessionData.cookieHeader) {
+      throw new Error("INVALID_SESSION: Missing c_user or cookies.");
+    }
+
+    const cache = new MemoryCache({
+      defaultTtlMs: options.cacheTtlMs || 5 * 60 * 1000
+    });
+
+    const httpClient = new SafeHttpClient({
+      cookieHeader: sessionData.cookieHeader,
+      userAgent: options.userAgent,
+      proxy: options.proxy,
+      minDelayMs: options.minDelayMs || 1200,
+      maxDelayMs: options.maxDelayMs || 2800
+    });
+
+    const queue = new SafeSendQueue({
+      minGapMs: options.sendMinGapMs || 2200,
+      jitterMs: options.sendJitterMs || 1800,
+      maxRetries: options.maxRetries ?? 2
+    });
+
+    const session = {
+      userID: sessionData.userID,
+      cookieHeader: sessionData.cookieHeader,
+      extractTokensFromHtml,
+      fetchFbDtsg: (ttlMs) => fetchFbDtsg(httpClient, cache, sessionData.userID, ttlMs)
+    };
+
+    const sendMessage = createSendMessage({
+      httpClient,
+      cache,
+      session,
+      queue
+    });
+
+    return {
+      getUserID: () => sessionData.userID,
+      sendMessage,
+      pauseQueue: (ms) => queue.pause(ms),
+      cache,
+      httpClient,
+      queue
+    };
+  };
+
+  const promise = run();
+  if (typeof callback === "function") {
+    promise.then((api) => callback(null, api)).catch((err) => callback(err));
+  }
+  return promise;
+}
+
+module.exports = { login, loadAppState };

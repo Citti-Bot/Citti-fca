@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "check": "node -e \"const fs=require('fs'),p=require('path');const walk=d=>fs.readdirSync(d).flatMap(f=>{const fp=p.join(d,f);if(fs.statSync(fp).isDirectory())return f==='node_modules'||f==='.git'?[]:walk(fp);return fp.endsWith('.js')?[fp]:[];});const {execFileSync}=require('child_process');for(const f of walk('.'))execFileSync(process.execPath,['-c',f],{stdio:'inherit'});console.log('Syntax OK');\"",
     "basic": "node examples/basic.js",
     "smart": "node examples/smartBot.js"

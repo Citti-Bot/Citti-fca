@@ -122,8 +122,13 @@ function login(appStateInput, options = {}, callback) {
 
 const { createFullApiSuite } = require("./api/fullSuite");
 const { AtomicJsonStore } = require("./core/storage");
+const { AdaptiveRateLimiter, IdempotencyGuard } = require("./core/resilience");
+const { MetricsCollector } = require("./core/metrics");
 const { reloadCommandPlugins } = require("./core/pluginLoader");
 module.exports = {
+  AdaptiveRateLimiter,
+  IdempotencyGuard,
+  MetricsCollector,
   AtomicJsonStore,
   reloadCommandPlugins,
   createFullApiSuite, login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText, encryptSessionData, decryptSessionData, saveEncryptedAppState, loadEncryptedAppState };

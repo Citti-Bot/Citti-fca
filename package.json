@@ -31,6 +31,7 @@
     "./health": "./core/health.js",
     "./logger": "./core/logger.js",
     "./cryptoSession": "./core/cryptoSession.js",
-    "./fullSuite": "./api/fullSuite.js"
+    "./fullSuite": "./api/fullSuite.js",
+    "./storage": "./core/storage.js"
   }
 }

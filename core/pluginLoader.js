@@ -31,3 +31,18 @@ function loadCommandPlugins(dirPath, router) {
 }
 
 module.exports = { loadCommandPlugins };
+
+function reloadCommandPlugins(dirPath, router) {
+  const fullDir = require("path").resolve(dirPath);
+  for (const key of Object.keys(require.cache)) {
+    if (key.startsWith(fullDir)) {
+      delete require.cache[key];
+    }
+  }
+  if (router && router.commands instanceof Map) {
+    router.commands.clear();
+  }
+  return loadCommandPlugins(fullDir, router);
+}
+
+module.exports.reloadCommandPlugins = reloadCommandPlugins;

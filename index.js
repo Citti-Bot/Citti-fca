@@ -121,5 +121,9 @@ function login(appStateInput, options = {}, callback) {
 }
 
 const { createFullApiSuite } = require("./api/fullSuite");
+const { AtomicJsonStore } = require("./core/storage");
+const { reloadCommandPlugins } = require("./core/pluginLoader");
 module.exports = {
+  AtomicJsonStore,
+  reloadCommandPlugins,
   createFullApiSuite, login, loadAppState, SmartCommandRouter, HealthMonitor, EventGuardMiddleware, loadCommandPlugins, buildConfig, GuardedLogger, redactText, encryptSessionData, decryptSessionData, saveEncryptedAppState, loadEncryptedAppState };
